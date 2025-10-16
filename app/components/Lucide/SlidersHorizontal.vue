@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { motion } from 'motion-v';
+import { useIconAnimation } from './useIconAnimation';
 
 interface Props {
   size?: number;
   class?: string;
+  controlled?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   size: 28,
   class: '',
+  controlled: false
 });
 
 const emit = defineEmits<{
@@ -16,38 +19,26 @@ const emit = defineEmits<{
   stopAnimation: [];
 }>();
 
+const {
+  currentState,
+  strokeWidth,
+  startAnimation,
+  stopAnimation,
+  handlePointerEnter,
+  handlePointerLeave,
+  handlePointerDown,
+  handlePointerUp,
+  handlePointerCancel,
+  handleFocusIn,
+  handleFocusOut
+} = useIconAnimation(props, emit)
+
+
 const defaultTransition = {
   type: 'spring',
   stiffness: 100,
   damping: 12,
   mass: 0.4,
-};
-
-const isControlled = ref(false);
-const currentState = ref('normal');
-
-const startAnimation = () => {
-  currentState.value = 'animate';
-};
-
-const stopAnimation = () => {
-  currentState.value = 'normal';
-};
-
-const handleMouseEnter = () => {
-  if (!isControlled.value) {
-    startAnimation();
-  } else {
-    emit('startAnimation');
-  }
-};
-
-const handleMouseLeave = () => {
-  if (!isControlled.value) {
-    stopAnimation();
-  } else {
-    emit('stopAnimation');
-  }
 };
 
 defineExpose({
@@ -59,11 +50,20 @@ defineExpose({
 <template>
   <div
     :class="[
-      'cursor-pointer select-none p-2 hover:bg-accent rounded-md transition-colors duration-200 flex items-center justify-center',
+      'lucide-icon-wrapper cursor-pointer select-none p-2 hover:bg-accent rounded-md transition-colors duration-200 flex items-center justify-center',
       props.class,
     ]"
-    @mouseenter="handleMouseEnter"
-    @mouseleave="handleMouseLeave"
+    @mouseenter="handlePointerEnter"
+    @mouseleave="handlePointerLeave"
+    @pointerdown="handlePointerDown"
+    @pointerup="handlePointerUp"
+    @pointerleave="handlePointerLeave"
+    @pointercancel="handlePointerCancel"
+    @touchstart.passive="handlePointerDown"
+    @touchend.passive="handlePointerUp"
+    @touchcancel.passive="handlePointerCancel"
+    @focusin="handleFocusIn"
+    @focusout="handleFocusOut"
   >
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -72,9 +72,10 @@ defineExpose({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      stroke-width="2"
+      :stroke-width="strokeWidth"
       stroke-linecap="round"
       stroke-linejoin="round"
+      class="lucide-icon"
     >
       <motion.line
         x1="21"
