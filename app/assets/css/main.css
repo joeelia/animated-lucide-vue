@@ -4,3 +4,14 @@
 @theme {
   --font-sans: 'Public Sans', sans-serif;
 }
+
+.lucide-icon-wrapper {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.lucide-icon {
+  shape-rendering: geometricPrecision;
+  transform-box: fill-box;
+  will-change: transform, opacity;
+}
